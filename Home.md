@@ -1,7 +1,7 @@
 
 # UltraKV C# Database Engine - Comprehensive API Documentation
 
-**Language:** [中文](wiki/Home-zh) | **English**
+**Language:** [中文](https://github.com/trueai-org/ultra-kv/wiki/Home-zh) | **English**
 
 ## Table of Contents
 1. [Project Overview](#project-overview)
