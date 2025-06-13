@@ -1,79 +1,82 @@
-# UltraKV C# 数据库引擎 API 详细教程文档
 
-## 目录
-1. [项目概述](#项目概述)
-2. [快速开始](#快速开始)
-3. [核心组件](#核心组件)
-4. [配置详解](#配置详解)
-5. [API 参考](#api-参考)
-6. [高级功能](#高级功能)
-7. [性能优化](#性能优化)
-8. [最佳实践](#最佳实践)
-9. [示例代码](#示例代码)
+# UltraKV C# Database Engine - Comprehensive API Documentation
 
-## 项目概述
+**Language:** [中文](wiki/Home-zh) | **English**
 
-UltraKV 是一个高性能的 C# 键值数据库引擎，采用内存索引 + 磁盘存储的架构设计，支持泛型键值对存储、数据压缩、加密、批量操作等功能。
+## Table of Contents
+1. [Project Overview](#project-overview)
+2. [Quick Start](#quick-start)
+3. [Core Components](#core-components)
+4. [Configuration Details](#configuration-details)
+5. [API Reference](#api-reference)
+6. [Advanced Features](#advanced-features)
+7. [Performance Optimization](#performance-optimization)
+8. [Best Practices](#best-practices)
+9. [Code Examples](#code-examples)
 
-### 核心特性
-- **高性能**：内存索引 + 磁盘存储，支持快速读写
-- **类型安全**：泛型设计，支持任意类型的键值对
-- **数据安全**：支持 AES256-GCM 加密和多种压缩算法
-- **批量操作**：高效的批量插入、删除操作
-- **自动维护**：自动压实、索引重建等维护功能
-- **多引擎管理**：支持同时管理多个数据库实例
+## Project Overview
 
-## 快速开始
+UltraKV is a high-performance C# key-value database engine featuring an in-memory index with disk storage architecture. It supports generic key-value pair storage, data compression, encryption, batch operations, and more.
 
-### 1. 基本使用
+### Core Features
+- **High Performance**: In-memory indexing + disk storage for fast read/write operations
+- **Type Safety**: Generic design supporting any type of key-value pairs
+- **Data Security**: AES256-GCM encryption and multiple compression algorithms
+- **Batch Operations**: Efficient batch insert and delete operations
+- **Auto Maintenance**: Automatic compaction and index rebuilding
+- **Multi-Engine Management**: Support for managing multiple database instances
+
+## Quick Start
+
+### 1. Basic Usage
 
 ```csharp
-// 创建数据库引擎
+// Create database engine
 using var engine = new UltraKVEngine<string, string>("./test.ultrakv");
 
-// 插入数据
+// Insert data
 engine.Put("user:1001", "John Doe");
 engine.Put("user:1002", "Jane Smith");
 
-// 读取数据
+// Read data
 var user = engine.Get("user:1001");
-Console.WriteLine($"User: {user}"); // 输出: User: John Doe
+Console.WriteLine($"User: {user}"); // Output: User: John Doe
 
-// 检查键是否存在
+// Check if key exists
 bool exists = engine.ContainsKey("user:1001");
 
-// 删除数据
+// Delete data
 engine.Delete("user:1002");
 
-// 持久化到磁盘
+// Persist to disk
 engine.Flush();
 ```
 
-### 2. 多引擎管理
+### 2. Multi-Engine Management
 
 ```csharp
-// 创建引擎管理器
+// Create engine manager
 using var manager = new UltraKVManager<string, object>("./databases");
 
-// 获取不同用途的引擎
+// Get engines for different purposes
 var userEngine = manager.GetEngine("users");
 var sessionEngine = manager.GetEngine("sessions");
 var cacheEngine = manager.GetEngine("cache");
 
-// 使用不同引擎
+// Use different engines
 userEngine.Put("user:1001", new { Name = "John", Age = 30 });
 sessionEngine.Put("session:abc123", new { UserId = 1001, LoginTime = DateTime.Now });
 cacheEngine.Put("cache:data1", "cached_value");
 
-// 批量刷新所有引擎
+// Batch flush all engines
 manager.FlushAll();
 ```
 
-## 核心组件
+## Core Components
 
 ### 1. UltraKVEngine<TKey, TValue>
 
-主要的数据库引擎类，负责键值对的存储、检索和管理。
+The main database engine class responsible for key-value storage, retrieval, and management.
 
 ```csharp
 public class UltraKVEngine<TKey, TValue> : IDisposable where TKey : notnull
@@ -81,7 +84,7 @@ public class UltraKVEngine<TKey, TValue> : IDisposable where TKey : notnull
 
 ### 2. UltraKVManager<TKey, TValue>
 
-多引擎管理器，用于管理多个数据库实例。
+Multi-engine manager for managing multiple database instances.
 
 ```csharp
 public class UltraKVManager<TKey, TValue> : IDisposable where TKey : notnull
@@ -89,150 +92,150 @@ public class UltraKVManager<TKey, TValue> : IDisposable where TKey : notnull
 
 ### 3. UltraKVConfig
 
-数据库配置类，控制各种行为和性能参数。
+Database configuration class controlling various behaviors and performance parameters.
 
 ```csharp
 public class UltraKVConfig
 ```
 
-## 配置详解
+## Configuration Details
 
-### UltraKVConfig 配置项
+### UltraKVConfig Options
 
-#### 基础配置
+#### Basic Configuration
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `MemoryModeEnabled` | bool | false | 是否启用内存模式 |
-| `ValueCacheEnabled` | bool | false | 是否启用值缓存 |
-| `ValueCacheSeconds` | int | 3600 | 值缓存时间（秒） |
-| `UpdateValidationEnabled` | bool | false | 是否启用更新验证 |
-| `MaxKeyLength` | int | 4096 | 最大键长度（字节） |
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `MemoryModeEnabled` | bool | false | Enable memory mode |
+| `ValueCacheEnabled` | bool | false | Enable value caching |
+| `ValueCacheSeconds` | int | 3600 | Value cache duration (seconds) |
+| `UpdateValidationEnabled` | bool | false | Enable update validation |
+| `MaxKeyLength` | int | 4096 | Maximum key length (bytes) |
 
-#### 存储配置
+#### Storage Configuration
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `CompressionType` | CompressionType | None | 压缩算法类型 |
-| `EncryptionType` | EncryptionType | None | 加密算法类型 |
-| `HashType` | HashType | XXH3 | 哈希算法类型 |
-| `EncryptionKey` | string? | null | 加密密钥 |
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `CompressionType` | CompressionType | None | Compression algorithm type |
+| `EncryptionType` | EncryptionType | None | Encryption algorithm type |
+| `HashType` | HashType | XXH3 | Hash algorithm type |
+| `EncryptionKey` | string? | null | Encryption key |
 
-#### 性能配置
+#### Performance Configuration
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `FileStreamBufferSizeKB` | int | 64 | 文件流缓冲区大小（KB） |
-| `WriteBufferEnabled` | bool | true | 是否启用写入缓冲 |
-| `WriteBufferSizeKB` | int | 1024 | 写入缓冲区大小（KB） |
-| `WriteBufferTimeThresholdMs` | int | 5000 | 写入缓冲时间阈值（毫秒） |
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `FileStreamBufferSizeKB` | int | 64 | File stream buffer size (KB) |
+| `WriteBufferEnabled` | bool | true | Enable write buffering |
+| `WriteBufferSizeKB` | int | 1024 | Write buffer size (KB) |
+| `WriteBufferTimeThresholdMs` | int | 5000 | Write buffer time threshold (ms) |
 
-#### 维护配置
+#### Maintenance Configuration
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `AutoCompactEnabled` | bool | false | 是否启用自动压实 |
-| `AutoCompactThreshold` | byte | 50 | 自动压实阈值（%） |
-| `FlushInterval` | ushort | 5 | 刷新间隔（秒） |
-| `IndexRebuildThreshold` | byte | 20 | 索引重建阈值（%） |
-| `FileUpdateMode` | FileUpdateMode | Append | 文件更新模式 |
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `AutoCompactEnabled` | bool | false | Enable auto compaction |
+| `AutoCompactThreshold` | byte | 50 | Auto compaction threshold (%) |
+| `FlushInterval` | ushort | 5 | Flush interval (seconds) |
+| `IndexRebuildThreshold` | byte | 20 | Index rebuild threshold (%) |
+| `FileUpdateMode` | FileUpdateMode | Append | File update mode |
 
-### 预定义配置
+### Predefined Configurations
 
 ```csharp
-// 默认配置
+// Default configuration
 var defaultConfig = UltraKVConfig.Default;
 
-// 最小配置（适用于资源受限环境）
+// Minimal configuration (for resource-constrained environments)
 var minimalConfig = UltraKVConfig.Minimal;
 
-// 安全配置（启用加密和压缩）
+// Secure configuration (with encryption and compression)
 var secureConfig = UltraKVConfig.Secure("MySecureKey32BytesLong!@#$%^&*()");
 
-// 调试配置（启用所有验证）
+// Debug configuration (enables all validations)
 var debugConfig = UltraKVConfig.Debug;
 
-// SSD 优化配置
+// SSD optimized configuration
 var ssdConfig = UltraKVConfig.SSD;
 
-// HDD 优化配置
+// HDD optimized configuration
 var hddConfig = UltraKVConfig.HDD;
 
-// 严格模式配置
+// Strict mode configuration
 var strictConfig = UltraKVConfig.Strict;
 ```
 
-### 高级配置示例
+### Advanced Configuration Example
 
 ```csharp
 var config = new UltraKVConfig
 {
-    // 性能配置
-    FileStreamBufferSizeKB = 1024,     // 1MB 缓冲区
-    WriteBufferSizeKB = 2048,          // 2MB 写入缓冲
-    FlushInterval = 10,                // 10秒自动刷新
+    // Performance settings
+    FileStreamBufferSizeKB = 1024,     // 1MB buffer
+    WriteBufferSizeKB = 2048,          // 2MB write buffer
+    FlushInterval = 10,                // Auto-flush every 10 seconds
     
-    // 压缩和加密
+    // Compression and encryption
     CompressionType = CompressionType.LZ4,
     EncryptionType = EncryptionType.AES256GCM,
     EncryptionKey = "MySecureKey32BytesLong!@#$%^&*()",
     
-    // 维护配置
-    AutoCompactEnabled = true,         // 启用自动压实
-    AutoCompactThreshold = 30,         // 30% 碎片触发压实
-    IndexRebuildThreshold = 25,        // 25% 删除触发索引重建
+    // Maintenance settings
+    AutoCompactEnabled = true,         // Enable auto compaction
+    AutoCompactThreshold = 30,         // 30% fragmentation triggers compaction
+    IndexRebuildThreshold = 25,        // 25% deletions trigger index rebuild
     
-    // 文件更新模式
-    FileUpdateMode = FileUpdateMode.Append  // 追加模式（高性能）
+    // File update mode
+    FileUpdateMode = FileUpdateMode.Append  // Append mode (high performance)
 };
 
 var engine = new UltraKVEngine<string, object>("./database.ultrakv", config);
 ```
 
-## API 参考
+## API Reference
 
-### UltraKVEngine<TKey, TValue> 方法
+### UltraKVEngine<TKey, TValue> Methods
 
-#### 基本操作
+#### Basic Operations
 
 ##### Put(TKey key, TValue value)
-插入或更新键值对。
+Insert or update a key-value pair.
 
 ```csharp
 public void Put(TKey key, TValue value)
 ```
 
-**参数：**
-- `key`: 键，不能为 null
-- `value`: 值
+**Parameters:**
+- `key`: Key, cannot be null
+- `value`: Value
 
-**示例：**
+**Example:**
 ```csharp
 engine.Put("user:1001", "John Doe");
 engine.Put("config:timeout", 30);
 ```
 
 ##### Set(TKey key, TValue value)
-插入或更新键值对（Put 的别名）。
+Insert or update a key-value pair (alias for Put).
 
 ```csharp
 public void Set(TKey key, TValue value)
 ```
 
 ##### Get(TKey key)
-根据键获取值。
+Retrieve value by key.
 
 ```csharp
 public TValue? Get(TKey key)
 ```
 
-**参数：**
-- `key`: 要查找的键
+**Parameters:**
+- `key`: Key to search for
 
-**返回值：**
-- 找到返回对应的值，否则返回 default(TValue)
+**Returns:**
+- Returns the corresponding value if found, otherwise returns default(TValue)
 
-**示例：**
+**Example:**
 ```csharp
 var user = engine.Get("user:1001");
 if (user != null)
@@ -242,19 +245,19 @@ if (user != null)
 ```
 
 ##### ContainsKey(TKey key)
-检查键是否存在。
+Check if key exists.
 
 ```csharp
 public bool ContainsKey(TKey key)
 ```
 
-**参数：**
-- `key`: 要检查的键
+**Parameters:**
+- `key`: Key to check
 
-**返回值：**
-- 存在返回 true，否则返回 false
+**Returns:**
+- Returns true if exists, false otherwise
 
-**示例：**
+**Example:**
 ```csharp
 if (engine.ContainsKey("user:1001"))
 {
@@ -263,42 +266,42 @@ if (engine.ContainsKey("user:1001"))
 ```
 
 ##### Remove(TKey key)
-删除指定键的记录。
+Delete record with specified key.
 
 ```csharp
 public bool Remove(TKey key)
 ```
 
-**参数：**
-- `key`: 要删除的键
+**Parameters:**
+- `key`: Key to delete
 
-**返回值：**
-- 成功删除返回 true，键不存在返回 false
+**Returns:**
+- Returns true if successfully deleted, false if key doesn't exist
 
 ##### Delete(TKey key)
-删除指定键的记录（Remove 的别名）。
+Delete record with specified key (alias for Remove).
 
 ```csharp
 public bool Delete(TKey key)
 ```
 
-#### 批量操作
+#### Batch Operations
 
 ##### SetBatch(Dictionary<TKey, TValue> items, bool skipDuplicates = true)
-批量插入键值对。
+Batch insert key-value pairs.
 
 ```csharp
 public int SetBatch(Dictionary<TKey, TValue> items, bool skipDuplicates = true)
 ```
 
-**参数：**
-- `items`: 要插入的键值对字典
-- `skipDuplicates`: 是否跳过重复的键（默认 true）
+**Parameters:**
+- `items`: Dictionary of key-value pairs to insert
+- `skipDuplicates`: Whether to skip duplicate keys (default true)
 
-**返回值：**
-- 成功插入的记录数
+**Returns:**
+- Number of successfully inserted records
 
-**示例：**
+**Example:**
 ```csharp
 var batch = new Dictionary<string, string>
 {
@@ -312,106 +315,106 @@ Console.WriteLine($"Inserted {inserted} records");
 ```
 
 ##### SetBatch(KeyValuePair<TKey, TValue>[] items, bool skipDuplicates = true)
-批量插入键值对数组。
+Batch insert key-value pair array.
 
 ```csharp
 public int SetBatch(KeyValuePair<TKey, TValue>[] items, bool skipDuplicates = true)
 ```
 
 ##### SetBatch(IEnumerable<KeyValuePair<TKey, TValue>> items, bool skipDuplicates = true)
-批量插入键值对集合。
+Batch insert key-value pair collection.
 
 ```csharp
 public int SetBatch(IEnumerable<KeyValuePair<TKey, TValue>> items, bool skipDuplicates = true)
 ```
 
 ##### DeleteBatch(List<TKey> batchKeys)
-批量删除。
+Batch delete.
 
 ```csharp
 public int DeleteBatch(List<TKey> batchKeys)
 ```
 
-**参数：**
-- `batchKeys`: 要删除的键列表
+**Parameters:**
+- `batchKeys`: List of keys to delete
 
-**返回值：**
-- 成功删除的记录数
+**Returns:**
+- Number of successfully deleted records
 
-**示例：**
+**Example:**
 ```csharp
 var keysToDelete = new List<string> { "user:1001", "user:1002" };
 int deleted = engine.DeleteBatch(keysToDelete);
 Console.WriteLine($"Deleted {deleted} records");
 ```
 
-#### 维护操作
+#### Maintenance Operations
 
 ##### Flush()
-强制刷新数据到磁盘。
+Force flush data to disk.
 
 ```csharp
 public void Flush()
 ```
 
-**示例：**
+**Example:**
 ```csharp
-// 插入数据后强制刷新
+// Force flush after inserting data
 engine.Put("important:data", "critical_value");
-engine.Flush(); // 确保数据立即写入磁盘
+engine.Flush(); // Ensure data is immediately written to disk
 ```
 
 ##### Clear()
-清空所有数据。
+Clear all data.
 
 ```csharp
 public void Clear()
 ```
 
-**示例：**
+**Example:**
 ```csharp
-engine.Clear(); // 删除所有数据
+engine.Clear(); // Delete all data
 ```
 
 ##### Compact(bool allCompact = false)
-执行压实操作，消除文件碎片。
+Execute compaction operation to eliminate file fragmentation.
 
 ```csharp
 public void Compact(bool allCompact = false)
 ```
 
-**参数：**
-- `allCompact`: 是否完全压实（默认 false，保留索引扩容空间）
+**Parameters:**
+- `allCompact`: Whether to perform full compaction (default false, preserves index expansion space)
 
-**示例：**
+**Example:**
 ```csharp
-// 标准压实（保留索引空间）
+// Standard compaction (preserves index space)
 engine.Compact();
 
-// 完全压实（最小化文件大小）
+// Full compaction (minimizes file size)
 engine.Compact(true);
 ```
 
 ##### ShouldCompact()
-检查是否需要执行压实操作。
+Check if compaction operation is needed.
 
 ```csharp
 public bool ShouldCompact()
 ```
 
-**返回值：**
-- 需要压实返回 true
+**Returns:**
+- Returns true if compaction is needed
 
-#### 查询操作
+#### Query Operations
 
 ##### Keys
-获取所有键的集合。
+Get collection of all keys.
 
 ```csharp
 public IEnumerable<TKey> Keys { get; }
 ```
 
-**示例：**
+**Example:**
 ```csharp
 foreach (var key in engine.Keys)
 {
@@ -420,90 +423,90 @@ foreach (var key in engine.Keys)
 ```
 
 ##### Values
-获取所有值的集合。
+Get collection of all values.
 
 ```csharp
 public IEnumerable<TValue> Values { get; }
 ```
 
 ##### GetAllKeys()
-获取所有键的列表。
+Get list of all keys.
 
 ```csharp
 public List<TKey> GetAllKeys()
 ```
 
-**示例：**
+**Example:**
 ```csharp
 var allKeys = engine.GetAllKeys();
 Console.WriteLine($"Total keys: {allKeys.Count}");
 ```
 
 ##### Count
-获取记录总数。
+Get total record count.
 
 ```csharp
 public int Count { get; }
 ```
 
 ##### this[TKey key]
-索引器，支持通过键直接访问值。
+Indexer, supports direct value access through key.
 
 ```csharp
 public TValue? this[TKey key] { get; set; }
 ```
 
-**示例：**
+**Example:**
 ```csharp
-// 设置值
+// Set value
 engine["user:1001"] = "John Doe";
 
-// 获取值
+// Get value
 var user = engine["user:1001"];
 ```
 
-#### 统计信息
+#### Statistics
 
 ##### GetStats()
-获取数据库统计信息。
+Get database statistics.
 
 ```csharp
 public string GetStats()
 ```
 
-**返回值：**
-- 包含数据库头部信息和文件大小的字符串
+**Returns:**
+- String containing database header information and file size
 
-**示例：**
+**Example:**
 ```csharp
 var stats = engine.GetStats();
 Console.WriteLine($"Database stats: {stats}");
 ```
 
-### UltraKVManager<TKey, TValue> 方法
+### UltraKVManager<TKey, TValue> Methods
 
 #### GetEngine(string name, UltraKVConfig? config = null)
-获取或创建指定名称的数据库引擎。
+Get or create database engine with specified name.
 
 ```csharp
 public UltraKVEngine<TKey, TValue> GetEngine(string name, UltraKVConfig? config = null)
 ```
 
-**参数：**
-- `name`: 引擎名称
-- `config`: 配置对象（可选）
+**Parameters:**
+- `name`: Engine name
+- `config`: Configuration object (optional)
 
-**返回值：**
-- 数据库引擎实例
+**Returns:**
+- Database engine instance
 
-**示例：**
+**Example:**
 ```csharp
 var manager = new UltraKVManager<string, object>("./databases");
 
-// 使用默认配置
+// Use default configuration
 var userEngine = manager.GetEngine("users");
 
-// 使用自定义配置
+// Use custom configuration
 var cacheEngine = manager.GetEngine("cache", new UltraKVConfig 
 { 
     MemoryModeEnabled = true,
@@ -512,71 +515,71 @@ var cacheEngine = manager.GetEngine("cache", new UltraKVConfig
 ```
 
 #### FlushAll()
-刷新所有引擎的数据到磁盘。
+Flush all engines' data to disk.
 
 ```csharp
 public void FlushAll()
 ```
 
 #### CloseEngine(string name)
-关闭指定名称的引擎。
+Close engine with specified name.
 
 ```csharp
 public void CloseEngine(string name)
 ```
 
 #### GetEngineNames()
-获取所有引擎名称。
+Get all engine names.
 
 ```csharp
 public IEnumerable<string> GetEngineNames()
 ```
 
-## 高级功能
+## Advanced Features
 
-### 1. 内存模式
+### 1. Memory Mode
 
-内存模式将所有数据加载到内存中，提供极高的读写性能。
+Memory mode loads all data into memory, providing extremely high read/write performance.
 
 ```csharp
 var config = new UltraKVConfig
 {
-    MemoryModeEnabled = true  // 启用内存模式
+    MemoryModeEnabled = true  // Enable memory mode
 };
 
 var engine = new UltraKVEngine<string, string>("./memory.ultrakv", config);
 
-// 所有操作都在内存中进行
+// All operations are performed in memory
 engine.Put("key1", "value1");
-var value = engine.Get("key1"); // 直接从内存读取
+var value = engine.Get("key1"); // Read directly from memory
 
-// 手动刷新到磁盘
+// Manual flush to disk
 engine.Flush();
 ```
 
-### 2. 值缓存
+### 2. Value Caching
 
-启用值缓存可以提高热数据的读取性能。
+Enabling value caching improves read performance for hot data.
 
 ```csharp
 var config = new UltraKVConfig
 {
-    ValueCacheEnabled = true,    // 启用值缓存
-    ValueCacheSeconds = 1800     // 缓存 30 分钟
+    ValueCacheEnabled = true,    // Enable value caching
+    ValueCacheSeconds = 1800     // Cache for 30 minutes
 };
 
 var engine = new UltraKVEngine<string, string>("./cached.ultrakv", config);
 
-// 第一次读取从磁盘加载
+// First read loads from disk
 var value1 = engine.Get("hot_key");
 
-// 后续读取从缓存获取（更快）
+// Subsequent reads from cache (faster)
 var value2 = engine.Get("hot_key");
 ```
 
-### 3. 数据加密
+### 3. Data Encryption
 
-支持 AES256-GCM 加密，保护敏感数据。
+Supports AES256-GCM encryption to protect sensitive data.
 
 ```csharp
 var config = new UltraKVConfig
@@ -587,58 +590,58 @@ var config = new UltraKVConfig
 
 var engine = new UltraKVEngine<string, string>("./encrypted.ultrakv", config);
 
-// 数据自动加密存储
+// Data is automatically encrypted when stored
 engine.Put("sensitive:data", "secret_information");
 ```
 
-### 4. 数据压缩
+### 4. Data Compression
 
-支持多种压缩算法，减少存储空间。
+Supports multiple compression algorithms to reduce storage space.
 
 ```csharp
 var config = new UltraKVConfig
 {
-    CompressionType = CompressionType.LZ4  // 或 Gzip, Brotli
+    CompressionType = CompressionType.LZ4  // Or Gzip, Brotli
 };
 
 var engine = new UltraKVEngine<string, string>("./compressed.ultrakv", config);
 
-// 数据自动压缩存储
+// Data is automatically compressed when stored
 engine.Put("large:data", largeStringValue);
 ```
 
-### 5. 自动维护
+### 5. Auto Maintenance
 
-配置自动压实和索引重建，保持数据库健康。
+Configure automatic compaction and index rebuilding to maintain database health.
 
 ```csharp
 var config = new UltraKVConfig
 {
-    AutoCompactEnabled = true,        // 启用自动压实
-    AutoCompactThreshold = 30,        // 30% 碎片触发压实
-    IndexRebuildThreshold = 25,       // 25% 删除触发索引重建
-    FlushInterval = 5                 // 每 5 秒自动刷新
+    AutoCompactEnabled = true,        // Enable auto compaction
+    AutoCompactThreshold = 30,        // 30% fragmentation triggers compaction
+    IndexRebuildThreshold = 25,       // 25% deletions trigger index rebuild
+    FlushInterval = 5                 // Auto-flush every 5 seconds
 };
 
 var engine = new UltraKVEngine<string, string>("./auto.ultrakv", config);
 
-// 数据库会自动维护，无需手动干预
+// Database maintains itself automatically, no manual intervention needed
 ```
 
-## 性能优化
+## Performance Optimization
 
-### 1. 批量操作
+### 1. Batch Operations
 
-使用批量操作可以显著提高性能。
+Using batch operations can significantly improve performance.
 
 ```csharp
-// 避免：逐个插入
+// Avoid: Individual inserts
 for (int i = 0; i < 10000; i++)
 {
     engine.Put($"key_{i}", $"value_{i}");
 }
 
-// 推荐：批量插入
+// Recommended: Batch insert
 var batch = new Dictionary<string, string>();
 for (int i = 0; i < 10000; i++)
 {
@@ -647,63 +650,63 @@ for (int i = 0; i < 10000; i++)
 int inserted = engine.SetBatch(batch);
 ```
 
-### 2. 配置优化
+### 2. Configuration Optimization
 
-针对不同存储设备和使用场景优化配置。
+Optimize configuration for different storage devices and usage scenarios.
 
 ```csharp
-// SSD 配置
+// SSD configuration
 var ssdConfig = new UltraKVConfig
 {
-    FileStreamBufferSizeKB = 1024,    // 大缓冲区
-    WriteBufferSizeKB = 2048,         // 大写入缓冲
-    FlushInterval = 1,                // 频繁刷新
+    FileStreamBufferSizeKB = 1024,    // Large buffer
+    WriteBufferSizeKB = 2048,         // Large write buffer
+    FlushInterval = 1,                // Frequent flushing
     AutoCompactEnabled = true,
     AutoCompactThreshold = 20
 };
 
-// HDD 配置
+// HDD configuration
 var hddConfig = new UltraKVConfig
 {
-    FileStreamBufferSizeKB = 256,     // 小缓冲区
-    WriteBufferSizeKB = 512,          // 小写入缓冲
-    FlushInterval = 10,               // 较少刷新
+    FileStreamBufferSizeKB = 256,     // Small buffer
+    WriteBufferSizeKB = 512,          // Small write buffer
+    FlushInterval = 10,               // Less frequent flushing
     AutoCompactEnabled = true,
     AutoCompactThreshold = 50
 };
 ```
 
-### 3. 内存使用优化
+### 3. Memory Usage Optimization
 
 ```csharp
-// 对于频繁访问的小数据集，使用内存模式
+// For frequently accessed small datasets, use memory mode
 var memoryConfig = new UltraKVConfig
 {
     MemoryModeEnabled = true
 };
 
-// 对于大数据集，使用值缓存
+// For large datasets, use value caching
 var cacheConfig = new UltraKVConfig
 {
     ValueCacheEnabled = true,
-    ValueCacheSeconds = 3600  // 1 小时缓存
+    ValueCacheSeconds = 3600  // 1 hour cache
 };
 ```
 
-## 最佳实践
+## Best Practices
 
-### 1. 资源管理
+### 1. Resource Management
 
 ```csharp
-// 使用 using 语句确保资源正确释放
+// Use using statement to ensure proper resource disposal
 using var manager = new UltraKVManager<string, object>("./databases");
 using var engine = new UltraKVEngine<string, string>("./test.ultrakv");
 
-// 或者手动释放
+// Or manual disposal
 try
 {
     var engine = new UltraKVEngine<string, string>("./test.ultrakv");
-    // 使用引擎...
+    // Use engine...
 }
 finally
 {
@@ -711,7 +714,7 @@ finally
 }
 ```
 
-### 2. 错误处理
+### 2. Error Handling
 
 ```csharp
 try
@@ -722,58 +725,58 @@ try
 }
 catch (InvalidOperationException ex)
 {
-    Console.WriteLine($"配置错误: {ex.Message}");
+    Console.WriteLine($"Configuration error: {ex.Message}");
 }
 catch (InvalidDataException ex)
 {
-    Console.WriteLine($"数据格式错误: {ex.Message}");
+    Console.WriteLine($"Data format error: {ex.Message}");
 }
 catch (Exception ex)
 {
-    Console.WriteLine($"未知错误: {ex.Message}");
+    Console.WriteLine($"Unknown error: {ex.Message}");
 }
 ```
 
-### 3. 性能监控
+### 3. Performance Monitoring
 
 ```csharp
 var stopwatch = Stopwatch.StartNew();
 
-// 执行操作
+// Execute operations
 var batch = GenerateTestData(10000);
 int inserted = engine.SetBatch(batch);
 
 stopwatch.Stop();
 
-Console.WriteLine($"插入 {inserted} 条记录耗时: {stopwatch.ElapsedMilliseconds} ms");
-Console.WriteLine($"平均速度: {inserted / Math.Max(stopwatch.Elapsed.TotalSeconds, 1):F0} 条/秒");
+Console.WriteLine($"Inserted {inserted} records in: {stopwatch.ElapsedMilliseconds} ms");
+Console.WriteLine($"Average speed: {inserted / Math.Max(stopwatch.Elapsed.TotalSeconds, 1):F0} records/sec");
 
-// 检查数据库状态
+// Check database status
 var stats = engine.GetStats();
-Console.WriteLine($"数据库状态: {stats}");
+Console.WriteLine($"Database status: {stats}");
 ```
 
-### 4. 数据备份
+### 4. Data Backup
 
 ```csharp
-// 定期刷新数据
+// Regularly flush data
 engine.Flush();
 
-// 检查是否需要压实
+// Check if compaction is needed
 if (engine.ShouldCompact())
 {
-    Console.WriteLine("执行数据库压实...");
+    Console.WriteLine("Performing database compaction...");
     engine.Compact();
 }
 
-// 获取统计信息用于监控
+// Get statistics for monitoring
 var stats = engine.GetStats();
-Console.WriteLine($"数据库统计: {stats}");
+Console.WriteLine($"Database statistics: {stats}");
 ```
 
-## 示例代码
+## Code Examples
 
-### 1. 用户管理系统
+### 1. User Management System
 
 ```csharp
 public class UserManager
@@ -794,8 +797,8 @@ public class UserManager
 
         var sessionConfig = new UltraKVConfig
         {
-            MemoryModeEnabled = true,  // 会话数据使用内存模式
-            FlushInterval = 30         // 30秒刷新一次
+            MemoryModeEnabled = true,  // Session data uses memory mode
+            FlushInterval = 30         // Flush every 30 seconds
         };
 
         _userEngine = new UltraKVEngine<string, User>(
@@ -807,7 +810,7 @@ public class UserManager
     public void CreateUser(string userId, User user)
     {
         _userEngine.Put($"user:{userId}", user);
-        _userEngine.Flush(); // 用户数据立即持久化
+        _userEngine.Flush(); // Immediately persist user data
     }
 
     public User? GetUser(string userId)
@@ -818,7 +821,7 @@ public class UserManager
     public void CreateSession(string sessionId, UserSession session)
     {
         _sessionEngine.Put($"session:{sessionId}", session);
-        // 会话数据在内存中，定时刷新
+        // Session data in memory, periodically flushed
     }
 
     public UserSession? GetSession(string sessionId)
@@ -853,7 +856,7 @@ public class UserSession
 }
 ```
 
-### 2. 缓存服务
+### 2. Cache Service
 
 ```csharp
 public class CacheService<T>
@@ -864,15 +867,15 @@ public class CacheService<T>
     {
         var config = new UltraKVConfig
         {
-            MemoryModeEnabled = true,      // 全内存模式
-            ValueCacheEnabled = false,     // 内存模式下不需要额外缓存
-            FlushInterval = 60,            // 1分钟刷新一次
+            MemoryModeEnabled = true,      // Full memory mode
+            ValueCacheEnabled = false,     // No additional cache needed in memory mode
+            FlushInterval = 60,            // Flush every minute
             CompressionType = CompressionType.LZ4
         };
 
         _engine = new UltraKVEngine<string, CacheItem<T>>(cachePath, config);
 
-        // 启动过期清理任务
+        // Start expiration cleanup task
         _ = Task.Run(CleanupExpiredItems);
     }
 
@@ -894,7 +897,7 @@ public class CacheService<T>
         if (item == null)
             return default;
 
-        // 检查是否过期
+        // Check if expired
         if (item.ExpiresAt.HasValue && DateTime.UtcNow > item.ExpiresAt.Value)
         {
             _engine.Delete(key);
@@ -935,14 +938,14 @@ public class CacheService<T>
                 if (expiredKeys.Count > 0)
                 {
                     _engine.DeleteBatch(expiredKeys);
-                    Console.WriteLine($"清理了 {expiredKeys.Count} 个过期缓存项");
+                    Console.WriteLine($"Cleaned up {expiredKeys.Count} expired cache items");
                 }
 
-                await Task.Delay(TimeSpan.FromMinutes(5)); // 每5分钟清理一次
+                await Task.Delay(TimeSpan.FromMinutes(5)); // Clean every 5 minutes
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"缓存清理错误: {ex.Message}");
+                Console.WriteLine($"Cache cleanup error: {ex.Message}");
                 await Task.Delay(TimeSpan.FromMinutes(1));
             }
         }
@@ -962,7 +965,7 @@ public class CacheItem<T>
 }
 ```
 
-### 3. 配置管理器
+### 3. Configuration Manager
 
 ```csharp
 public class ConfigurationManager
@@ -975,9 +978,9 @@ public class ConfigurationManager
         {
             EncryptionType = EncryptionType.AES256GCM,
             EncryptionKey = "ConfigKey32BytesLong!@#$%^&*()",
-            UpdateValidationEnabled = true,  // 配置数据需要验证
-            FlushInterval = 0,               // 配置立即持久化
-            AutoCompactEnabled = false       // 配置数据不需要自动压实
+            UpdateValidationEnabled = true,  // Configuration data needs validation
+            FlushInterval = 0,               // Configuration immediately persisted
+            AutoCompactEnabled = false       // Configuration data doesn't need auto compaction
         };
 
         _engine = new UltraKVEngine<string, ConfigValue>(configPath, config);
@@ -986,7 +989,7 @@ public class ConfigurationManager
     public void SetString(string key, string value)
     {
         _engine.Put(key, new ConfigValue { Type = "string", Value = value });
-        _engine.Flush(); // 配置立即保存
+        _engine.Flush(); // Save configuration immediately
     }
 
     public void SetInt(string key, int value)
@@ -1053,3 +1056,11 @@ public class ConfigValue
     public string Value { get; set; } = string.Empty;
 }
 ```
+
+---
+
+**Language:** [中文](wiki/Home-zh) | **English**
+
+---
+
+*This documentation provides comprehensive coverage of the UltraKV C# Database Engine. For the latest updates and additional resources, please visit the [project repository](https://github.com/trueai-org/ultra-kv).*
